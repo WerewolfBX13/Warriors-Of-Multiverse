@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character Editor UX Prototype v2.2</title>
+    <style>
+        /* --- PERSONA THEME VARIABLES --- */
+        :root {
+            --p-red: #d91c28;
+            --p-black: #0f0f0f;
+            --p-white: #f5f5f5;
+            --p-yellow: #fcee21;
+            --p-grey: #333;
+            --skew-angle: -4deg;
+        }
+
+        body {
+            margin: 0;
+            background-color: #222;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            color: var(--p-white);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            user-select: none;
+        }
+
+        /* --- EDITOR CONTAINER --- */
+        .editor-layout {
+            width: 95vw;
+            height: 90vh;
+            background: var(--p-black);
+            border: 4px solid var(--p-white);
+            box-shadow: 15px 15px 0 var(--p-red);
+            display: grid;
+            grid-template-columns: 250px 1fr 280px;
+            grid-template-rows: 60px 1fr;
+            overflow: hidden;
+        }
+
+        /* --- HEADER --- */
+        .editor-header {
+            grid-column: 1 / -1;
+            background: var(--p-red);
+            color: var(--p-white);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-bottom: 4px solid var(--p-black);
+            z-index: 10;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 20px; }
+
+        .header-title {
+            font-family: 'Impact', sans-serif;
+            font-size: 28px;
+            text-transform: uppercase;
+            transform: skewX(-10deg);
+            text-shadow: 2px 2px 0 var(--p-black);
+            margin-right: 20px;
+        }
+
+        /* CHAR SLOTS */
+        .char-slot-container {
+            display: flex;
+            gap: 5px;
+            transform: skewX(-10deg);
+        }
+        .char-slot {
+            background: var(--p-black);
+            border: 2px solid rgba(255,255,255,0.5);
+            padding: 5px 15px;
+            cursor: pointer;
+            font-family: 'Impact';
+            font-size: 14px;
+            transition: 0.2s;
+            position: relative;
+        }
+        .char-slot:hover { background: #444; }
+        .char-slot.active {
+            background: var(--p-white);
+            color: var(--p-black);
+            border-color: var(--p-white);
+            transform: scale(1.1);
+            z-index: 2;
+        }
+        .char-add-btn {
+            background: var(--p-yellow);
+            color: var(--p-black);
+            border: 2px solid var(--p-black);
+            font-weight: bold;
+            width: 30px;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- BUTTONS --- */
+        .p-btn {
+            background: var(--p-black);
+            color: var(--p-white);
+            border: 2px solid var(--p-white);
+            padding: 5px 15px;
+            font-family: 'Impact', sans-serif;
+            font-size: 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.2s;
+            transform: skewX(-10deg);
+        }
+        .p-btn:hover {
+            background: var(--p-white);
+            color: var(--p-black);
+            transform: skewX(-10deg) scale(1.05);
+        }
+        .p-btn.accent {
+            border-color: var(--p-yellow);
+            color: var(--p-yellow);
+        }
+        .p-btn.accent:hover {
+            background: var(--p-yellow);
+            color: var(--p-black);
+        }
+
+        /* --- LEFT SIDEBAR: PARAMETERS --- */
+        .sidebar-left {
+            background: #1a1a1a;
+            border-right: 2px solid #444;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-family: 'Impact', sans-serif;
+            font-size: 20px;
+            background: var(--p-white);
+            color: var(--p-black);
+            padding: 5px 10px;
+            transform: skewX(-5deg);
+            margin-bottom: 5px;
+            border: 2px solid var(--p-black);
+            text-align: center;
+        }
+
+        .param-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            padding: 8px;
+            border-left: 3px solid var(--p-red);
+        }
+        .param-label { font-size: 14px; font-weight: bold; }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+            transform: skewX(-10deg);
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #555;
+            transition: .4s;
+            border: 1px solid #777;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+        }
+        input:checked + .slider { background-color: var(--p-red); border-color: var(--p-yellow); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* --- CENTER: SPRITE CANVAS --- */
+        .main-canvas-area {
+            background: #222;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-image: 
+                radial-gradient(#444 1px, transparent 1px);
+            background-size: 20px 20px;
+            overflow: hidden;
+        }
+
+        .canvas-toolbar {
+            background: rgba(0,0,0,0.9);
+            padding: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-bottom: 1px solid #555;
+            z-index: 5;
+        }
+
+        .canvas-container {
+            flex: 1;
+            overflow: hidden; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            cursor: grab;
+        }
+        
+        .canvas-container:active { cursor: grabbing; }
+
+        canvas {
+            box-shadow: 0 0 20px #000;
+            background-image:
+              linear-gradient(45deg, #ccc 25%, transparent 25%),
+              linear-gradient(-45deg, #ccc 25%, transparent 25%),
+              linear-gradient(45deg, transparent 75%, #ccc 75%),
+              linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 20px 20px;
+            background-color: #fff;
+            image-rendering: pixelated; /* CRITICAL FIX FOR BLUR */
+            transform-origin: center center;
+            transition: transform 0.05s ease-out; 
+        }
+
+        .grid-info {
+            font-family: monospace;
+            color: var(--p-yellow);
+            font-size: 12px;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        /* --- RIGHT SIDEBAR: ACTIONS --- */
+        .sidebar-right {
+            background: #1a1a1a;
+            border-left: 2px solid #444;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            overflow-y: auto;
+        }
+
+        /* WARNING BOX */
+        #logic-warning {
+            background: var(--p-yellow);
+            color: var(--p-black);
+            padding: 10px;
+            font-family: 'Impact';
+            font-size: 14px;
+            border: 2px solid var(--p-black);
+            margin-bottom: 10px;
+            display: none; 
+            transform: skewX(-5deg);
+            box-shadow: 0 0 10px var(--p-red);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 0.8; } 50% { opacity: 1; } 100% { opacity: 0.8; } }
+
+        /* SFX MAPPER */
+        .sfx-control {
+            background: #222;
+            border: 1px solid #555;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sfx-label { font-size: 12px; color: #aaa; }
+        .sfx-val { color: var(--p-yellow); font-weight: bold; font-family: monospace; }
+
+        .action-slot {
+            background: #333;
+            border: 1px solid #555;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.1s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .action-slot:hover {
+            background: #444;
+            padding-left: 15px;
+            border-left: 4px solid var(--p-yellow);
+        }
+
+        .action-slot.active {
+            background: var(--p-red);
+            color: white;
+            border-color: var(--p-white);
+            transform: scale(1.02);
+            box-shadow: -5px 5px 0 rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+
+        .action-name { font-family: 'Impact'; letter-spacing: 1px; }
+        .action-frames { font-size: 10px; background: rgba(0,0,0,0.5); padding: 2px 5px; border-radius: 4px; }
+
+        .active-indicator {
+            position: absolute;
+            right: 0; top: 0; bottom: 0;
+            width: 5px;
+            background: var(--p-yellow);
+            display: none;
+        }
+        .action-slot.active .active-indicator { display: block; }
+
+        /* --- INPUTS --- */
+        select.p-input {
+            background: var(--p-black);
+            color: white;
+            border: 1px solid #555;
+            padding: 5px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 12px;
+        }
+
+        /* --- DATABASE MODAL --- */
+        #db-modal {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.95); z-index: 100;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .db-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+            width: 80%; max-height: 70vh; overflow-y: auto; padding: 20px;
+            border: 2px solid #555; background: #1a1a1a;
+        }
+        .db-item {
+            background: #333; border: 2px solid #555; padding: 10px;
+            cursor: pointer; text-align: center;
+        }
+        .db-item:hover { border-color: var(--p-yellow); background: #444; }
+        .db-item img { width: 100%; height: 100px; object-fit: contain; image-rendering: pixelated; }
+        .db-item span { display: block; margin-top: 5px; font-family: 'Impact'; color: #fff; }
+
+    </style>
+</head>
+<body>
+
+<!-- DATABASE MOCK OVERLAY -->
+<div id="db-modal">
+    <div class="header-title" style="margin-bottom:20px; color:var(--p-yellow);">DATABASE: SELECT SPRITE SHEET</div>
+    <div class="db-grid" id="db-grid">
+        <!-- populated by js -->
+    </div>
+    <button class="p-btn" style="margin-top:20px;" onclick="closeDB()">CANCEL</button>
+</div>
+
+<div class="editor-layout">
+    
+    <!-- HEADER -->
+    <div class="editor-header">
+        <div class="header-left">
+            <div class="header-title">Character Editor <span style="font-size:14px; color:#ddd; vertical-align:middle;">v2.2</span></div>
+            
+            <!-- CHAR SLOTS -->
+            <div class="char-slot-container" id="char-slots">
+                <div class="char-slot active" oncontextmenu="renameChar(0, event)" onclick="selectChar(0)">CHAR 1</div>
+                <div class="char-add-btn" title="New Character" onclick="addChar()">+</div>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <button class="p-btn" title="Duplicate Current Character" onclick="duplicateChar()">DUPLICATE</button>
+            <button class="p-btn accent" onclick="saveData()">Save JSON</button>
+            <button class="p-btn" style="background:#555">Exit</button>
+        </div>
+    </div>
+
+    <!-- LEFT: PARAMETERS -->
+    <div class="sidebar-left">
+        <div class="section-title">PHYSICS & LOGIC</div>
+        
+        <div class="param-row">
+            <span class="param-label">Hide Left Arm</span>
+            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="param-row">
+            <span class="param-label">Hide Right Arm</span>
+            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="param-row">
+            <span class="param-label">Hide Left Leg</span>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="param-row">
+            <span class="param-label">Hide Right Leg</span>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        
+        <!-- MUTUAL EXCLUSIVITY LOGIC -->
+        <div class="param-row">
+            <span class="param-label">Double Jump</span>
+            <label class="switch">
+                <input type="checkbox" id="chk-dj" onchange="toggleExclusive('dj')">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="param-row">
+            <span class="param-label">Flight Mode</span>
+            <label class="switch">
+                <input type="checkbox" id="chk-fly" onchange="toggleExclusive('fly')">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="section-title" style="margin-top:20px;">ATTRIBUTES</div>
+        <div class="param-row" style="flex-direction:column; align-items:flex-start; gap:5px;">
+            <span class="param-label">PROFILE</span>
+            <select class="p-input" style="width:100%">
+                <option>Human</option>
+                <option>Dragon</option>
+                <option>Slime</option>
+                <option>Female</option>
+            </select>
+        </div>
+        <div class="param-row" style="flex-direction:column; align-items:flex-start; gap:5px;">
+            <span class="param-label">Target Form</span>
+            <select class="p-input" style="width:100%">
+                <option>None</option>
+                <option>Char_Goku_SSJ</option>
+                <option>Char_Dark_Form</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- CENTER: CANVAS -->
+    <div class="main-canvas-area">
+        <div class="canvas-toolbar">
+            <!-- UPDATED: Opens mock DB instead of file input -->
+            <button class="p-btn accent" onclick="openDB()">LOAD SHEET</button>
+            
+            <select class="p-input" id="sheet-size" onchange="updateGrid()">
+                <option value="32">Sheet: 32x32</option>
+                <option value="64">Sheet: 64x64</option>
+                <option value="128">Sheet: 128x128</option>
+                <option value="256" selected>Sheet: 256x256</option>
+                <option value="512">Sheet: 512x512</option>
+                <option value="1024">Sheet: 1024x1024</option>
+            </select>
+
+            <select class="p-input" id="cell-size" onchange="updateGrid()">
+                <option value="8">Grid: 8x8</option>
+                <option value="16">Grid: 16x16</option>
+                <option value="32">Grid: 32x32</option>
+                <option value="64" selected>Grid: 64x64</option>
+                <option value="128">Grid: 128x128</option>
+            </select>
+
+            <div class="grid-info">
+                <span style="color:#aaa">L-Click: Map | R-Click: Unmap</span><br>
+                <span id="zoom-level">Zoom: 100%</span>
+            </div>
+        </div>
+
+        <div class="canvas-container" id="canvas-wrapper">
+            <canvas id="sprite-canvas"></canvas>
+        </div>
+    </div>
+
+    <!-- RIGHT: ACTIONS -->
+    <div class="sidebar-right">
+        <div class="section-title">ACTION MAP</div>
+        
+        <!-- WARNING BOX -->
+        <div id="logic-warning">
+            ⚠ <b>LOGIC WARNING</b><br>
+            Frames cycle on Tap (Combo Logic).
+        </div>
+
+        <!-- SFX CONTROL -->
+        <div class="sfx-control">
+            <div>
+                <div class="sfx-label">MAPPED SFX</div>
+                <div class="sfx-val" id="current-sfx">None</div>
+            </div>
+            <button class="p-btn" style="font-size:12px; padding:2px 8px;" onclick="mapSFX()">BROWSE</button>
+        </div>
+
+        <!-- GENERATED SLOTS -->
+        <div id="action-list">
+            <!-- JS will populate this -->
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- STATE MANAGEMENT ---
+    const ACTIONS = [
+        'Idle', 'Walk', 'Run', 'Jump', 'Falling', 'Harmed', 
+        'Crouch Idle', 'Crouch Walk', 'Block', 'Parry', 'Dodge',
+        'Atk 1', 'Atk 2', 'Atk 3', 'Air Atk', 'Special', 'Ability', 'Finisher',
+        'Transform', 'Aura Charge', 'K.O', 'Dead'
+    ];
+
+    // MOCK DATABASE ASSETS (Base64 Placeholders to simulate DB)
+    // In real app, these are URLs from the database
+    const MOCK_DB = [
+        { name: "Placeholder A", src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEAAQMAAABmvDolAAAAA1BMVEWAgICJjP6WAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAJklEQVR4nO3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAA4GeZ4AAB4Z/iCAAAAABJRU5ErkJggg==" },
+        { name: "Hero Sheet", src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEAAQMAAABmvDolAAAAA1BMVEUA/wA0uvd1AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAJklEQVR4nO3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAA4GeZ4AAB4Z/iCAAAAABJRU5ErkJggg==" }, // Blueish
+        { name: "Villain Sheet", src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEAAQMAAABmvDolAAAAA1BMVEX/AAAA//8nxD7rAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAJklEQVR4nO3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAA4GeZ4AAB4Z/iCAAAAABJRU5ErkJggg==" }, // Reddish
+        { name: "Effect Sheet", src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEAAQMAAABmvDolAAAAA1BMVEPw8P///+7t35sAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAJklEQVR4nO3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAA4GeZ4AAB4Z/iCAAAAABJRU5ErkJggg==" } // Whiteish
+    ];
+
+    // Data Structure
+    let characters = [
+        { name: "CHAR 1", map: {}, sfx: {}, sheetSrc: MOCK_DB[0].src },
+    ];
+    let currentCharIndex = 0;
+
+    let currentAction = null;
+    let imgSource = null;
+    let zoom = 1.0;
+    
+    const canvas = document.getElementById('sprite-canvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('canvas-wrapper');
+
+    // --- INITIALIZATION ---
+    function init() {
+        const list = document.getElementById('action-list');
+        ACTIONS.forEach(act => {
+            const div = document.createElement('div');
+            div.className = 'action-slot';
+            div.id = `slot-${act.replace(/\s/g, '')}`;
+            div.innerHTML = `
+                <span class="action-name">${act}</span>
+                <span class="action-frames" id="count-${act.replace(/\s/g, '')}">0 Fr</span>
+                <div class="active-indicator"></div>
+            `;
+            div.onclick = () => selectAction(act, div);
+            list.appendChild(div);
+        });
+
+        // Load initial char sheet
+        loadImage(characters[0].sheetSrc);
+        
+        // Default select
+        selectAction('Idle', list.children[0]);
+        
+        // Prevent Context Menu on Canvas
+        canvas.addEventListener('contextmenu', event => event.preventDefault());
+    }
+
+    function loadImage(src) {
+        const img = new Image();
+        img.src = src;
+        img.onload = () => {
+            imgSource = img;
+            updateGrid();
+        }
+    }
+
+    // --- DB PICKER LOGIC ---
+    function openDB() {
+        const modal = document.getElementById('db-modal');
+        const grid = document.getElementById('db-grid');
+        grid.innerHTML = '';
+        
+        MOCK_DB.forEach(item => {
+            const el = document.createElement('div');
+            el.className = 'db-item';
+            el.innerHTML = `<img src="${item.src}"><span>${item.name}</span>`;
+            el.onclick = () => {
+                characters[currentCharIndex].sheetSrc = item.src;
+                loadImage(item.src);
+                closeDB();
+            };
+            grid.appendChild(el);
+        });
+        
+        modal.style.display = 'flex';
+    }
+
+    function closeDB() {
+        document.getElementById('db-modal').style.display = 'none';
+    }
+
+    // --- ACTION LOGIC ---
+    function selectAction(name, element) {
+        currentAction = name;
+        
+        // UI Update
+        document.querySelectorAll('.action-slot').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+        
+        // BUG FIX: Logic Warning only for Attacks, not Special/Ability/Finisher
+        const warning = document.getElementById('logic-warning');
+        if (name.includes('Atk')) {
+            warning.style.display = 'block';
+        } else {
+            warning.style.display = 'none';
+        }
+
+        // SFX Update
+        const char = characters[currentCharIndex];
+        const sfxName = char.sfx[name] || "None";
+        document.getElementById('current-sfx').innerText = sfxName;
+
+        drawCanvas();
+    }
+
+    function mapSFX() {
+        const sfx = prompt("Enter SFX Name (e.g., punch_01.wav):", "hit.wav");
+        if (sfx) {
+            characters[currentCharIndex].sfx[currentAction] = sfx;
+            document.getElementById('current-sfx').innerText = sfx;
+        }
+    }
+
+    function toggleExclusive(type) {
+        const dj = document.getElementById('chk-dj');
+        const fly = document.getElementById('chk-fly');
+        if (type === 'dj' && dj.checked) fly.checked = false;
+        if (type === 'fly' && fly.checked) dj.checked = false;
+    }
+
+    // --- CHARACTER SLOT LOGIC ---
+    function addChar() {
+        const newIdx = characters.length;
+        characters.push({ name: `CHAR ${newIdx + 1}`, map: {}, sfx: {}, sheetSrc: MOCK_DB[0].src });
+        renderCharSlots();
+        selectChar(newIdx);
+    }
+
+    function duplicateChar() {
+        // Deep copy current character
+        const clone = JSON.parse(JSON.stringify(characters[currentCharIndex]));
+        clone.name += " (Copy)";
+        characters.push(clone);
+        renderCharSlots();
+        selectChar(characters.length - 1);
+    }
+
+    function renameChar(index, event) {
+        event.preventDefault();
+        const newName = prompt("Rename Character:", characters[index].name);
+        if (newName && newName.trim() !== "") {
+            characters[index].name = newName;
+            renderCharSlots();
+        }
+    }
+
+    function selectChar(index) {
+        currentCharIndex = index;
+        renderCharSlots();
+        updateCounts();
+        
+        // Load the specific sheet for this character
+        loadImage(characters[index].sheetSrc);
+        
+        // Update SFX display
+        const char = characters[currentCharIndex];
+        const sfxName = char.sfx[currentAction] || "None";
+        document.getElementById('current-sfx').innerText = sfxName;
+        
+        // Draw will be triggered by onload of image, but call it here just in case image is cached
+        drawCanvas();
+    }
+
+    function renderCharSlots() {
+        const container = document.getElementById('char-slots');
+        const addBtn = container.querySelector('.char-add-btn');
+        container.innerHTML = '';
+        
+        characters.forEach((char, idx) => {
+            const div = document.createElement('div');
+            div.className = `char-slot ${idx === currentCharIndex ? 'active' : ''}`;
+            div.innerText = char.name;
+            div.onclick = () => selectChar(idx);
+            div.oncontextmenu = (e) => renameChar(idx, e); // Right-click rename
+            container.appendChild(div);
+        });
+        container.appendChild(addBtn);
+    }
+
+    function updateCounts() {
+        const map = characters[currentCharIndex].map;
+        ACTIONS.forEach(act => {
+            const count = map[act] ? map[act].length : 0;
+            const id = `count-${act.replace(/\s/g, '')}`;
+            const el = document.getElementById(id);
+            if(el) el.innerText = count + " Fr";
+        });
+    }
+
+    // --- CANVAS & GRID ---
+    function updateGrid() {
+        const size = parseInt(document.getElementById('sheet-size').value);
+        canvas.width = size;
+        canvas.height = size;
+        drawCanvas();
+    }
+
+    function drawCanvas() {
+        const cellSize = parseInt(document.getElementById('cell-size').value);
+        const margin = 2; 
+        
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (imgSource) {
+            ctx.drawImage(imgSource, 0, 0, canvas.width, canvas.height);
+        }
+
+        // Draw Grid
+        ctx.strokeStyle = "rgba(0, 255, 255, 0.3)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+
+        const cols = Math.floor(canvas.width / cellSize);
+
+        for (let x = 0; x <= canvas.width; x += cellSize) {
+            ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height);
+        }
+        for (let y = 0; y <= canvas.height; y += cellSize) {
+            ctx.moveTo(0, y); ctx.lineTo(canvas.width, y);
+        }
+        ctx.stroke();
+
+        // Draw Mappings (ONLY FOR CURRENT ACTION) - BUG FIX
+        const map = characters[currentCharIndex].map;
+        
+        // Check if current action has mappings
+        if (map[currentAction]) {
+            map[currentAction].forEach(index => {
+                const x = (index % cols) * cellSize;
+                const y = Math.floor(index / cols) * cellSize;
+                
+                // Yellow Active Box
+                ctx.fillStyle = "rgba(252, 238, 33, 0.5)"; 
+                ctx.strokeStyle = "#fff";
+
+                ctx.fillRect(x + margin, y + margin, cellSize - (margin*2), cellSize - (margin*2));
+                
+                // Draw Order Number
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 10px sans-serif";
+                ctx.shadowColor = "black";
+                ctx.shadowBlur = 2;
+                ctx.fillText(map[currentAction].indexOf(index) + 1, x + 5, y + 12);
+                ctx.shadowBlur = 0;
+            });
+        }
+    }
+
+    // --- INTERACTION ---
+    
+    // Aggressive Zoom Logic (1000%)
+    wrapper.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = Math.sign(e.deltaY) * -0.5; // Faster scroll
+        zoom = Math.min(Math.max(0.5, zoom + delta), 10.0); // Up to 10x
+        canvas.style.transform = `scale(${zoom})`;
+        document.getElementById('zoom-level').innerText = `Zoom: ${Math.round(zoom * 100)}%`;
+    });
+
+    // Click Logic
+    canvas.addEventListener('mousedown', (e) => {
+        if (!currentAction) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+
+        const x = (e.clientX - rect.left) * scaleX;
+        const y = (e.clientY - rect.top) * scaleY;
+
+        const cellSize = parseInt(document.getElementById('cell-size').value);
+        const cols = Math.floor(canvas.width / cellSize);
+
+        const col = Math.floor(x / cellSize);
+        const row = Math.floor(y / cellSize);
+        const index = row * cols + col;
+
+        if (col >= cols || row >= Math.floor(canvas.height / cellSize)) return;
+
+        const charMap = characters[currentCharIndex].map;
+        if (!charMap[currentAction]) charMap[currentAction] = [];
+
+        const existingIdx = charMap[currentAction].indexOf(index);
+
+        if (e.button === 0) {
+            // Map if not exists
+            if (existingIdx === -1) {
+                charMap[currentAction].push(index);
+            }
+        } else if (e.button === 2) {
+            // Unmap
+            if (existingIdx > -1) {
+                charMap[currentAction].splice(existingIdx, 1);
+            }
+        }
+
+        updateCounts();
+        drawCanvas();
+    });
+
+    function saveData() {
+        console.log(JSON.stringify(characters, null, 2));
+        alert("Character Data logged to Console (JSON)");
+    }
+
+    // Start
+    init();
+
+</script>
+</body>
+</html>

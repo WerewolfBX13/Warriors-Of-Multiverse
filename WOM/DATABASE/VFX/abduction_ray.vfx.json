@@ -1,0 +1,251 @@
+{
+  "format_version": "1.0.0",
+  "blockstorm_vfx": {
+    "identifier": "blockstorm:abduction_ray",
+    "target_mod_loader": "neoforge_1_21_1",
+    "preset": "Tornado",
+    "archetype": "tornado",
+    "shape": {
+      "scale": 1.45,
+      "length": 3.8,
+      "thickness": 0.45,
+      "duration": 4.5,
+      "play_count": 1,
+      "fade_in_time": 0.75,
+      "fade_out_time": 0.9,
+      "fade_style": "root_tail",
+      "animation_speed": 0.1,
+      "swirl": 7.5,
+      "turbulence": 0.85,
+      "debris_count": 0,
+      "debris_style": "pixel_cubes",
+      "puff_density": 0,
+      "puff_lifetime": 1.13,
+      "is_puff_lifetime_custom": false,
+      "puff_style": "cel_billow",
+      "billow_amount": 0.62
+    },
+    "shader": {
+      "pixel_mode": "dithered",
+      "pixel_resolution": 20,
+      "color_steps": 5,
+      "primary_color": "#e4eaec",
+      "secondary_color": "#334155",
+      "accent_color": "#81bdee",
+      "blend_mode": "add",
+      "fresnel_power": 1.4,
+      "scroll_speed": 3.8,
+      "alpha_cutout": 0.22,
+      "distortion": 0.65,
+      "emissive_boost": 0.7,
+      "double_sided": true,
+      "no_glow": false,
+      "glow_range": 2,
+      "dissolve_edge": 0.36,
+      "bloom_enabled": true,
+      "bloom_strength": 0.2
+    },
+    "directional": {
+      "aim_mode": "forward",
+      "yaw": 9,
+      "pitch": 0,
+      "roll": -180,
+      "spread_angle": 18,
+      "orbit_radius": 1.6,
+      "orbit_speed": 3.5,
+      "orbit_style": "circular_horizontal",
+      "orbit_wave": false,
+      "follow_gizmo": true,
+      "offset": [
+        0,
+        5,
+        0
+      ]
+    },
+    "collision_and_physics": {
+      "stop_on_collision": false,
+      "hit_behavior": "pass",
+      "collide_with": "both",
+      "snap_to_ground": true,
+      "shield_impact_ripple": false,
+      "debris_gravity": -6.5,
+      "debris_bounce": 0.55,
+      "debris_drag": 0.4,
+      "spawn_impact_flare": false
+    },
+    "events": {
+      "at_start": {
+        "sfx": null,
+        "particle": null,
+        "vfx": null
+      },
+      "at_impact": {
+        "sfx": null,
+        "particle": null,
+        "vfx": null
+      },
+      "at_peak": {
+        "progress": 0.65,
+        "camera_shake": 0.25,
+        "sfx": null,
+        "particle": null,
+        "vfx": null
+      },
+      "at_end": {
+        "sfx": null,
+        "particle": null,
+        "vfx": null
+      }
+    },
+    "x-blockstorm-vfx-state": {
+      "identifier": "blockstorm:abduction_ray",
+      "isIdentifierCustom": true,
+      "activeTab": "directional",
+      "preset": "Tornado",
+      "archetype": "tornado",
+      "shape": {
+        "scale": 1.45,
+        "length": 3.8,
+        "thickness": 0.45,
+        "duration": 4.5,
+        "fadeInTime": 0.75,
+        "fadeOutTime": 0.9,
+        "fadeStyle": "root_tail",
+        "animSpeed": 0.1,
+        "swirl": 7.5,
+        "turbulence": 0.85,
+        "debrisCount": 0,
+        "debrisStyle": "pixel_cubes",
+        "puffDensity": 0,
+        "puffStyle": "cel_billow",
+        "puffLifetime": 1.13,
+        "isPuffLifetimeCustom": false,
+        "playCount": 1,
+        "billowAmount": 0.62
+      },
+      "shader": {
+        "pixelMode": "dithered",
+        "pixelResolution": 20,
+        "colorSteps": 5,
+        "primaryColor": "#e4eaec",
+        "secondaryColor": "#334155",
+        "accentColor": "#81bdee",
+        "blendMode": "add",
+        "fresnelPower": 1.4,
+        "scrollSpeed": 3.8,
+        "alphaCutout": 0.22,
+        "distortion": 0.65,
+        "emissiveBoost": 0.7,
+        "doubleSided": true,
+        "noGlow": false,
+        "glowRange": 2,
+        "dissolveEdge": 0.36,
+        "bloomEnabled": true,
+        "bloomStrength": 0.2
+      },
+      "directional": {
+        "aimMode": "forward",
+        "yaw": 9,
+        "pitch": 0,
+        "roll": -180,
+        "spreadAngle": 18,
+        "orbitRadius": 1.6,
+        "orbitSpeed": 3.5,
+        "orbitStyle": "circular_horizontal",
+        "orbitWave": false,
+        "followGizmo": true,
+        "offsetX": 0,
+        "offsetY": 5,
+        "offsetZ": 0
+      },
+      "collision": {
+        "stopOnCollision": false,
+        "hitBehavior": "pass",
+        "collideWith": "both",
+        "snapToGround": true,
+        "shieldImpactRipple": false,
+        "debrisGravity": -6.5,
+        "debrisBounce": 0.55,
+        "debrisDrag": 0.4,
+        "spawnImpactFlare": false
+      },
+      "events": {
+        "atStart": {
+          "playSfx": {
+            "enabled": false,
+            "presetId": "whoosh",
+            "name": "Crystal Spark",
+            "dataUrl": null
+          },
+          "spawnParticle": {
+            "enabled": false,
+            "presetName": "Sparkles",
+            "sourceType": "builtin"
+          },
+          "spawnVfx": {
+            "enabled": false,
+            "presetName": "Charge Blast",
+            "sourceType": "builtin"
+          }
+        },
+        "atImpact": {
+          "playSfx": {
+            "enabled": false,
+            "presetId": "thud",
+            "name": "Block Thud",
+            "dataUrl": null
+          },
+          "spawnParticle": {
+            "enabled": false,
+            "presetName": "Whirwind Spiral",
+            "sourceType": "builtin"
+          },
+          "spawnVfx": {
+            "enabled": false,
+            "presetName": "Water Splash",
+            "sourceType": "builtin"
+          }
+        },
+        "atPeak": {
+          "playSfx": {
+            "enabled": false,
+            "presetId": "explosion",
+            "name": "Blast Wave",
+            "dataUrl": null
+          },
+          "spawnParticle": {
+            "enabled": false,
+            "presetName": "Explosion",
+            "sourceType": "builtin"
+          },
+          "spawnVfx": {
+            "enabled": false,
+            "presetName": "Blast",
+            "sourceType": "builtin"
+          },
+          "peakProgress": 0.65,
+          "cameraShake": 0.25
+        },
+        "atEnd": {
+          "playSfx": {
+            "enabled": false,
+            "presetId": "pop",
+            "name": "Soft Pop",
+            "dataUrl": null
+          },
+          "spawnParticle": {
+            "enabled": false,
+            "presetName": "Smoke",
+            "sourceType": "builtin"
+          },
+          "spawnVfx": {
+            "enabled": false,
+            "presetName": "Laser Beam",
+            "sourceType": "builtin"
+          }
+        }
+      },
+      "muted": true
+    }
+  }
+}

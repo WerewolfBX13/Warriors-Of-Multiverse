@@ -1,0 +1,115 @@
+[INSTRUCTION]
+
+  - Each code block that will be generated must be sent separated, containing
+    where it should replace/add, that is AFTER 'this'/BEFORE 'this.' No
+    brevity/condensing for reading, we want the complete feature implemented.
+
+Let's now redesign the STATE mapping slots, we now use a single MAP ACTION
+STATES slot that opens the Sprite Sheet Canvas, others are kept as is. Similar
+to the Moveset Editor, but with built-slots to edit each action and the sprites
+it will use. [SPRITE SHEET CANVAS - CHARACTER EDITOR]
+
+  - SAVE; game auto-saves if you exit the editor, if you tap SAVE, if you LOAD
+    SHEET or ENABLE/DISABLE a PARAMETER.
+  - PHYSICS AND LOGIC -> BASE PARAMETERS; Is Levitate, Is Transform, Aura
+    Revive, Double Jump (auto-disable FLIGHT MODE), Flight Mode (auto-disable
+    DOUBLE JUMP).
+  - ATTRIBUTES -> ATTRIBUTES; Flash Speed, Target Form (uses Asset Browser to
+    pick a created character or enemy), Is Transformative (REMOVED).
+  - ACTION MAP -> CURRENT ACTION MAP;
+  - LOAD SHEET + SIZE (64x64, 128x128, 256x256, 512x512 + 3PX Margin on all
+    sides, sprite sheet will always have the poses squares centered, surrounded
+    by a 3 PX margin on borders -> 256x256 -> 10 square rows). GRID
+    (16x16, 32x32, 64x64).
+  - Besides SAVE CHARACTER is the CHARACTER SLOTS, to change to another
+    character. [CURRENT ACTION MAP]
+  - Game still uses the same logic of delays and all related, the only
+    difference is we use sprite sheets instead of single images/sprite sequences
+    now.
+  - SPRITE SEQUENCES; each left-click maps the current SQUARE grid mapped
+    as 1, 2, 3, 4, etc. We can still map a lot of square grids, each left-click
+    is count as the frame.
+  - STATIC SPRITE; this is vastly used across the entire game for textures, vfx,
+    etc, it won't affect the editor.
+
+For now, build a single CSS HTML file to showcase what the new UX will look
+like.
+
+
+
+
+Let's build a modular paper doll system with Index-Z and Action Mapping.
+
+[PAPER DOLL SYSTEM] Options:
+
+  - CHARACTER ARCHETYPE -> HUMAN, TITAN or OTHER -> other being whatever we name
+    it -> we use this to correctly wrap compatible customization items (e.g,
+    Female_Archetype + Mini Crop vs Titan_Archetype + Worn_Shorts).
+  - The difference is ID checking for hiding/showing compatible customization
+    items for clothing, so we can wrap titan_shirt to TITAN Archetype instead of
+    human_shirt. The MALE and FEMALE doesn't make a difference, the current
+    character is 24x24 pixels and looks androgenous, just adding a "breasts"
+    sprite sheet to customization's chestplate slots would do the job.
+
+[ORDERING]
+
+  - Default Index-Z Order -> Left Arm, Left Leg, Head, Torso, Right Arm and
+    Right Leg.
+  - Customization Index-Z Order: Effect 2, Outer Back, Back, Left Leg (hidden),
+    Left Leg Piece, Left Arm (hidden), Left Arm Piece, Torso, Over Torso, Right
+    Leg (hidden), Right Leg Piece, Right Arm (hidden), Right Arm Piece,
+    Effect 1. This allows things like having one wardrobe cyborg while hiding
+    the other base arm.
+
+[WARDROBE] Options:
+
+  - UPLOAD PIECE -> Option to upload the sprite sheets used for the clothing, we
+    also need to upload all the 6 sprite sheets, which will then be converted to
+    a uber atlas during preview and in-game, easier than coding individual
+    frames's coordinates and handling. Literally same as Character Editor, but
+    for adding items to customization in Character Editor.
+  - BODY TYPE -> if it fits HUMAN, TITAN or OTHER body shape (human_sheet_1/6,
+    titan_sheet_1/6, crab_sheet_1/6), so it will only show up as option in
+    customization for the correct "human, titan, crab, etc" categories.
+  - Customization Category -> which slot to add this item to, if Back, Left Arm,
+    etc.
+  - We don't need to map frames here because all sprite sheets share same poses
+    and, "frame walk 1, 2, 3, 4, etc" have same location as "frame pants
+    walk 1, 2, 3, 4, etc."
+  - We only use the wardrobe to store customization items, it's not a creation
+    menu anymore.
+
+[STATE MAPPING SYSTEM]
+
+  - We use a 24x24 square to map our character sprites, the canva size
+    is 256x256, there are empty spaces around anyways.
+  - We need to upload 6 sprite sheets to start the mapping process -> LEFT ARM,
+    TORSO, HEAD, RIGHT ARM, LEFT LEG and RIGHT LEG.
+  - These will then be displayed as a simulated Uber Atlas, where each sprite is
+    displayed layered in the editor, showcasing what the full sprite sheet would
+    look like -> same as drawing torso in torso-layer then arm-layer, etc.
+
+[MAJOR CHANGES]
+
+  - The current Character Editor will be rewritten, we will remove the Action
+    State Mapping slots and add a single MAP slot button, it will redirect to
+    the Sprite Sheet Mapping canvas with the square.
+
+[SPRITE SHEET MAPPING]
+
+  - UPLOAD SPRITE SHEETS (In Order, ignore filename). LEFT TAB -> SAVE, DELETE
+    and EXIT (auto-save). RIGHT TAB -> display the action names we used
+    previously, from Idle to Fell.
+  - Left-click map, Right-click unmap.
+
+[FINAL]
+
+  - The game will then use the new system to load a Uber Atlas, so instead of
+    loading a shitton of images it just turn then all into a single mesh.
+
+[NEXT]
+
+  - Step by step replacement, implementation and removal of old systems for the
+    new one. We won't need Enemy Editor anymore since we could use to just
+    duplicate a created character as a enemy to its enemy slots and call from
+    there.

@@ -1,0 +1,161 @@
+[INFORMATION]
+Project Name; Warriors Of Multiverse
+Language; Three.js - 2.5D.
+World Type; Layer Based Grid World, 5 Main Layers, Front [0], Mid [+1], Back [-1] + [-2] and [+2].
+Genre; Hack & Slash, Action, Versus, Local Multiplayer.
+Subtitles; P1 means Player, E1 means Enemy, A1 means Allied, K1 is for all three.
+Plataform; Windows 10 + Electron/Node.js.
+Test Enviroment; HTML or Electron.
+Supported Controls: Xbox Gamepads, Keyboard, Mouse, Mobile Screen (On-Screen Buttons).
+
+[MAIN MENU FEATURES (MM)]
+
+- Main Menu Buttons; Arcade Battle, Multiplayer, Level Editor, Character Editor, Enemy Editor, VFX Editor, Moveset Creator, Database and Training Mode.
+- In Settings Options; Control Player 1/Player 2 key-mapping, Export/Import Save Data, Show Mobile Buttons (for in-screen overlay) and Debbuging Mode.
+- Debugging Mode Option: On/Off; allows rendering of all hitboxes and related data for checkout.
+
+[DATABASE FEATURES (DB)]
+
+- Database is where we upload SS, Static Sprites, Texture for Blocks/Models in Level Editor, SFX items that are called to replace placeholder entities/K1.
+- Database Menu contains major Categories for Static Sprites, Sprite Sequence, Block Texture, Wall Texture (only applies to walls), Editor Model (FBX used as Blocks in Level Editor) and SFX (wav/mp3).
+- Extra Buttons; Import File, Delete File, New Folder, Close Database (DB). Option to rename folders or items with right-click.
+
+[CHARACTER EDITOR FEATURES (CE)]
+
+- Character Editor menu, has slots to create multiple characters.
+- Advanced Customization allowing to pick SFX, Static Sprite and SS for mapping of action states.
+- A "Turn Into" button allows turning a created P1 into a E1, which will then copy this character into Enemy Editor slots, it will copy only mapped SS/Static Sprites to the enemies action states.
+- Action State Mapping Slots are displayed like a grid or row of squares, similar to a inventory.
+- Database Browser is used for selecting which resource from Database will be mapped to action state slots and VFX spawn slots.
+- Right-Click on mapping slot boxes allows picking the SFX used for the mapped action slot.
+- Under mapping slot boxes, we have VFX Mapping Slots, for picking which VFX created in VFX Editor we will use for Aura Charge, Transformation, Ability, Special, Finisher and Aura Burst states. If we try to use a Bullet Entity VFX Type in Aura Charge it still gonna work, this doesn't affect the VFX Parameters, we just call the "VFX Entity" into scene, similar to Moveset Editor.
+- Under VFX Mapping Slots we have 3 options, Moveset 1, Moveset 2, Moveset 3 and Air Moveset Replace buttons, which will replace our current Moveset mapped slots to use what has been created in Moveset Creator.
+- In Action State Mapping slots an extra "Victory" slot will be to select a SS to trigger upon "YOU WIN" event, after winning a match.
+
+Set of parameters available while creating a character:
+- Is Levitate - replace walking and running SS, doesn't change swimming or idle SS, makes P1 float above the ground with a 0.5x offset from the blocks beneath, just visual replacement of Walk/Run SS.
+- Is Transformative - allows to switch to the Target Form, which replaces our current P1 model with another after the Transformation state ends.
+- Target Form - button to select another created character in the editor that will replace our current K1 model with another K1 model after the Transformation state ends, "super sayan."
+- Flash Speed - increase K1 speed by 2x, 3x and 4x if desired, making the delay between frames, input delay and action switching delay decreases in X times, simulating The Flash mode.
+- Aura Ressurection - allows to revive after drying if Aura Gauge was at 100% by spamming the Aura Charge button while in Dead State, must actually tap multiple times before the game over event happens, which is the 3s before K.O! appears on screen.
+- Dodge Roll is replaced by "Air Dasher"; which allows Double Jump, otherwise player is unable to jump twice unless specifically triggering Aura Burst.
+- Heavy Weight; increases damage player can cause by 50% more, but slows down Walk, Running, Jump Height and makes unable to use Flying Mode in exchange, knockback resistance is also increased by 1.0 blocks less.
+
+[ENEMY EDITOR (EE)]
+- Mirror of Character Editor, but for Enemies.
+
+Set Of Parameters: appear on left side under Create New button.
+- Aggro Range; grid radius or hitbox size enemy uses to detect a player or start chasing after it, all layers included.
+- Attack Range; enemy's max hit range, how far it can hit others.
+- IsLevitate; same as for player.
+- Flash Speed; same as for player.
+- Titan Scale; scale of E1 model, hitbox increase in X times along with model, allowing to fight a giant or tiny enemy, attack range and radius range auto increase in size (will auto increase Aggro Range and Attack Range parameter if changed). Max allowed sizes; 0.5, 1x, 1.5x and 2x.
+
+[VFX EDITOR FEATURES (VFXE)]
+
+- It asks for sprite sequence, or static sprite, which can then be called whenever K1 uses Ability, Special, Finisher, Aura Charging, Levitating or Transformation. Along with SFX selection for playing sound when VFX spawns via Select SFX Button.
+- Editor Buttons; "Add VFX Frame" for one by one customization by selecting static frames in Database Browser, "Add VFX Sequence" for straight up picking a SS from Database Browser, "Add SFX" for picking SFX to play when the VFX is called and "Final SFX" for picking SFX Bullet Entity will use when hitting a target.
+- Allow to create multiple VFX effects via slots similar to Character Editor/Enemy Editor.
+- While editing a VFX we have the following settings; Bottom (gets spawned beneath the K1), Mid (gets spawned at the center of K1's model), Top (gets spawned above the K1 head), Left and Right. With offset of 0.5 relative to the K1's center when not Mid.
+- All spawnable VFX is actually a invisible Bullet Entity or a Static Entity, which uses the uploaded sprites as its texture. The Bullet Entity hitbox default size is of 2x the default block scale, meaning it can hit entities in 2 layers at once.
+- Summon VFX will use Static Entities, which stay static where it has been called before disappearing.
+- Damage/Knockback is always the Special, Ability or Finisher's default, can't increase.
+
+Set Of Parameters:
+- IsLoop; vfx will loop until duration time is over.
+- Duration; how long until vfx despawns if IsLoop is enabled, -1 also disables loop.
+- Frame Delay; delay between frames for this vfx.
+- IsBlast; is shot at the direction K1 model is facing (wAsD). 
+- Lock-On Type; always shoot Bullet Entity at upward Y direction of K1, chasing after target like a missile.
+- Area Damage; causes damage around the K1.
+- Area Radius; grid size to apply damage and knockback in all directions around the K1.
+- Ranged With Area Damage; allows Bullet Entity to cause area damage during its travel, knockbacking everything around it.
+- Ranged With Explosion; when Bullet Entity hits a target, sets damage and knockback around its hit location in all directions if activated.
+- Ranged Explosion Area Damage; same as Area Radius, but for the Bullet Entity.
+- Custom Width; allow to change Static Bullet or Entity Bullet's hitbox shape for this VFX. Changes both direction + and - (Ex: 1.0 block tall, 2.0 blocks wide or 1.0 blocks wide and 2.0 blocks tall).
+- Summon Type; if enabled, requires to selection which enemy/character to spawn as Allied AI via selection slot.
+- Double VFX; options which asks for the selection of another created VFX slot to use as the Bullet Entity hit effect. Static Entities can't have Double VFX.
+- Summon Amount; how many Allied AI to spawn.
+- Summon Time; how long the Allied AI lasts in battle before being YEETED out of existence.
+- Summon Area; if will spawn allies on Both Sides (X AXYS), Above (Z AXYS) or Both Sides (X and Z AXYS) of K1.
+- Screen Shake; allows to shake the screen with 1/5 to 3/5 force at spawning this VFX.
+- Bullet Shake; allows to shake the screen only when the Bullet Entity hits a target, if not of set as ranged type but as Static Entity will simply skip this script if enabled on accident (which actually applies to all features of the game that ignores things that don't match at given trigger rule).
+
+[MOVESET EDITOR (ME)]
+- Each frame of the created moveset can hold a different parameter, allowing to have a modular combo.
+- It's basically a REKKA combo creator, where each tap cycles to the next. A delay of 0.2s time range is used to define if the key is being tapped multiple times, if the key is tapped AFTER the delay time (0.3s) the combo will reset.
+- A Hardcoded Budget of 20 Rekka Points is spent at each change of parameter; each 1x increase in horizontal/vertical range spend 2 points, each spawn of VFX uses 4 points, while SFX and grab uses none. Applies to the entire combo string not just the actual frame, (if it has 3 frames you wouldn't be able to put 10 range on all 3 cuz would run out of points). Each added frame will use the game's default damage and knockback of Moveset 1 (Light), only the last frame added applies knockback.
+
+Set Of Parameters:
+- Horizontal Range; how many blocks in direction K1 model is facing the hit can reach for the target (default is 2.0, which means having 8 blocks range lets you hit someone 8 blocks away from you).
+- Vertical Range; how many blocks in above-direction can hit the target (combining both, it would allow to hit 8 blocks above the player and 'x_number' of blocks in direction player is facing).
+- Spawns VFX; select a vfx to spawn at button tap, apply delay of 0.3s before another VFX can be spawned in case of player spamming attack buttons.
+- Extra SFX; for picking a SFX from Database Browser to play when the frame plays, can pick a SFX for every frame, sounds may overlap but its on purpose.
+- IsGrab; if frame will grab target, putting them into Grabbed state upon hit, the next tap will throw them.
+
+[LEVEL EDITOR FEATURES (LE)]
+View; In Level Editor the camera should be put in side view unlike the slightly tilt in battle mode, allowing panning with WASD.
+
+- Grid World Coordinates; -2 is at -Z axis, +2 is at +Z axis. Left/-X while Right/+X. Limbo is at -Y axis, while Sky is at +Y axis. Because K1 models, Bullet Entity and Static Entity uses a 3D square hitbox we can actually hit those who are in other layers if they are in enter in our damage hitbox radius.
+- Level Editor is based on tridimensional grid space, allowing blocks and entities to be put in layer +1 front, 0 mid, -1 back or +2 and -2 for better world building.
+- Level Editor buttons are Save, Load, Level Name, Blocks/Inventory, Eraser, Spawn P1, Spawn E1 and Parameters Interface.
+- Level Editor has ghost block that works as preview for placement. Eraser changes the color of green placement preview to red. Purely aesthetical for knowing where you're placing stuff at.
+- The main interface for Creative Inventory, Snap Adjust, Layer and Level Music is on left side.
+- You can pick a SFX from Database Browser to use as the Level Background Music upon loading, will loop until battle is over or exited.
+- You can pick a 1280x720 image to use as the level background image, which will adapt into some sort of panorama.
+- Level Editor creative inventory has a few build-in blocks option to choose from, cube, horizontal plataform, vertical plataform, cylinder, sphere, 3 faces prism, wall block.
+- Holding down placement button allows to place multiple blocks in a row, like painting.
+- Camera Angle uses a Perspective Side Ortoghrapic Camera, not flat side view.
+- World Height; is just a calculation meter for fall damage, limbo instant death and coordenates.
+- Hovering the mouse around display the current placement XYZ coodenates we are.
+- Generated Levels will generate a navimesh before loading, the upper surface of blocks will be considered "walkable" space, side of blocks will collide with entities not allowing to pass trought except if it is a IsPassable block type, while areas without blocks will be considered limbo space, thus falling to the void.
+- When starting a game, it scans the level data, having 2x P1 Spawners skip the second one if in Arcade, while in Multiplayer is uses both. It also opens a "Team Side" screen, allowing to move Enemies and Players between team boxes (4 teams, blue, red, green, yellow).
+- A "Add Team" button allow to have more teams. We can spawn multiple enemies at once, they all appear in the Team Color selection boxes with random names. It can go crazy with over 1000 spawned enemies at once!
+- Enemies get randomly generated names (gamertag) while in battle, with stats displayed above their head (optional in Settings Menu) when having more than 1 enemy spawn (1vs1).
+- Level Editor also uses Database Browser window to select custom blocks and textures.
+- Limbo Death happens if falling for over -15 blocks beneath the level's deepest block (the deepest block could be at -2000 in -Y axis from Mark 0, limbo would still be calculed to be at -15 blocks beneath that; -2015)
+- Grid is layer based, but K1 WASD buttons treats layers as one single world floor, only hitboxes and level editor makes use of layers for hit detection, collision, etc.
+- Destructible Environment: Physics Blocks with an HP value. When a hitbox overlaps them, reduce HP. At 0 HP, spawn a "rubble" particle effect and remove the physics block mesh. Great for "Smash" attacks breaking the floor.
+- Select Model (FBX) is for using external 3D Models as blocks, it converts them into blocks and applies a square hitbox based on the model size, used for decorating.
+
+Set Of Parameters: a second interface on right side allowing to change the block parameters.
+- IsPassable; considers block to be "water" making K1 able to move inside this block, removing its collision and setting gravity to 0. All blocks are collidable by default.
+- IsDamage; if causes damage upon touching, like spike traps.
+- IsConstantDamage; if causes constant damage, like lava.
+- IsMovable; if can be grabbed and thrown like a K1, requires IsPhysics on.
+- IsPhysics; will turn block or model into a physics object, which can be hit like a K1 model, its hitbox has same size as the block, its moderately sensitive to being hit, upon hitting a K1 model it causes 2 damage, it can be grabbed and thrown at others if IsMovable is enabled, otherwise will just bounce and react to being hit. Free-form type, unlike the player.
+- IsDestructive; allows to damage said block or causing 5 damage upon stepping on it every 0.5s, destructive blocks have only 25 health by default and can be hit, but won't bouce like IsPhysics blocks. Destructive Blocks should HAVE collision by default and die over time if we stand over it, like clouds in POU games. So we can actually hit Destructive Blocks without them behaving like IsPhysics Blocks, which are intended for bouncing around unlike the solid Destructive Blocks.
+- IsExplosive; requires IsDestructive enabled, if HP hits 0, it creates a large circular hitbox that deals massive damage to anyone nearby, applying 5 knockback force.
+- Explosive VFX; allows to pick one of our created VFX that will be embbeded into the map's data to spawn when a IsExplosive block explodes, it only applies the VFX to the blocks placed next, allowing to have multiple blocks with different VFXs.
+- Block Scale; block grid size, default is 1.0x, with player being 1.0x blocks tall but able to stand over 0.5x blocks as well.
+- Apply Texture, asks to select a texture in Database Browser that will be applied to every block placed after this selection, texture repeats across faces, a SS would simply animate the block texture.
+- Mob Leader; has 10x more health, stamina and aura.
+- IsBoss; appears after all enemies in map are defeated, has 10x more health, stamina and aura, with 50% damage buff. Boss Portal: The boss arrival was enhanced with Tetrahedron particle burst to fulfill the "Dimensional Breach" theme. Boss Announcer: a high-style "Persona" themed UI overlay for Boss arrivals appears when they spawn.
+- Moving Plataform; allows a block to moves between position 1 and position 2 (tap first position -> tap second position -> loop between both) in a loop during the match, it resets to its initial position upon restart or exiting the game, it cannot move between layers, must be put in same layer.
+
+Special Blocks Category: these blocks appear in left sidebar under the standard blocks, each can open a setting menu for configuring the block.
+- Layer-Link Portal; allows to use the custom FBX model as a block that teleports, you place the start location and the end location, upon contact with this block you get teleported between both positions; place first pos -> place last pos. This block also spawns a particle effect upon trigger, it's parameters are "Particle Color, Shape (custom sprite, default cube, sphere and vertical centered plataform)."
+- Prefab Builder; tap this block to enable Area Selection, which upon releasing right-click allows to 'Save As Prebab', saving all blocks inside the mouse Square Selection to Database FBX Category, which can then be called via this same special block. The menu asks to select a prefab from the Database to place in the scene, and allows to apply the Right Sidebar Parameters to all blocks in this prefab at once.
+- Global Light Editor; applies a overlay filter on screen of selected color, includes options between "Glitch, Warp Effect, Intensity, Galaxy Efffect, Sunset, Morning, Evening and Night."
+- Nuke Bomb; a block that per default upon being destroyed prompts a regressive 3s countdown similar to Boss Announcer overlay and turns all blocks nearby into IsDestructive type, upon finishing changing these blocks it explodes and give 9999 damage to all blocks in a 25 area radius.
+- Ghost Block; a block without collision, can pass trough but won't trigger swim state, just visual.
+- Wave Spawner; prompts a menu to set up the "Wave Duration, Wave Delay, Wave Enemies Count, Enemy Spawn Delay and Select K1 To Spawn" upon being hit, like a trigger button. Enemies spawned by this block are "Transparent Team" which means they will attack all target from all teams except themselves.
+
+[TRAINING MODE FEATURES
+- Dummy AI: Upon entering the level it prompts to select a character or enemy as the training dummy.
+- A setting (available only for this mode) in the pause menu to toggle "Infinite HP/Stamina/Aura" and set the Dummy AI to "Stand Still, Guard All" and "Attack" mode allows to change the behavior of the dummy.
+
+[EXTRA FEATURES]
+- Team Color selection screen allows to move enemies across team colors, avoiding them from attacking each other or attacking a player of their team color, every enemy spawn in Level Editor counts another ID that will appear in this screen.
+
+[CONTROLS REFERENCE (CR)]
+- Pick whatever fits this complicated Action Switching State system the best, with Player 2 mappins on Numpad side. Inputs should be Xbox Gamepad compatible.
+- Add the following buttons on screen to allow mobile user to play via (Mobile Mode/Desktop Mode buttons in Settings Menu), in form of Icons not text:
+1. Arrows Left/Up/Down/Right - Tap Twice and hold to Run/Speed Flying.
+2. Jump - Tap Twice to Flying Mode.
+3. Crouch - Tap while Running to Slide.
+4. Aura Charge. Tap Aura Charge + Crouch to Transform.
+5. Block.
+6. Provoke.
+7. Moveset 1/2/3 / Tap While in air to use Air Moveset.
+8 Special. Hold crouch to use Ability. Hold Block to use Finisher.

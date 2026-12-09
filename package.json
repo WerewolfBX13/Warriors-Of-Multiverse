@@ -1,0 +1,46 @@
+{
+  "name": "warriors-of-multiverse",
+  "version": "1.6.6",
+  "private": true,
+  "main": "electron-main.cjs",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node --check server.mjs && node --check Warriors_Of_Multiverse/wom_balance.js && node --check Warriors_Of_Multiverse/blockstorm_vfx_runtime.js && node --check Warriors_Of_Multiverse/builtin_vfx_db.js",
+    "start": "node server.mjs",
+    "test": "node --test Warriors_Of_Multiverse/wom_fixes.test.mjs",
+    "lint": "node --check server.mjs && node --check Warriors_Of_Multiverse/wom_balance.js",
+    "dist:electron": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux",
+    "dist:mac": "electron-builder --mac",
+    "package:web": "node scripts/package-offline-web.mjs"
+  },
+  "build": {
+    "appId": "com.warriorsofmultiverse.game",
+    "productName": "Warriors of Multiverse",
+    "directories": {
+      "output": "dist-executables"
+    },
+    "files": [
+      "electron-main.cjs",
+      "Warriors_Of_Multiverse/**/*",
+      "WOM/**/*",
+      "public/**/*",
+      "index.html",
+      "server.mjs",
+      "package.json"
+    ],
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "linux": {
+      "target": ["AppImage", "tar.gz"]
+    },
+    "mac": {
+      "target": ["dmg", "zip"]
+    }
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,15 @@
+
+[INSTRUCTION]
+- Each code block that will be generated must be sent separated, containing where it should replace/add, that is AFTER 'this'/BEFORE 'this.' No brevity/condensing for reading, we want the complete feature implemented.
+
+
+
+List all errors you found.
+List all conflicts you found.
+List all features not yet implemented.
+List all features implemented.
+List all features enhanced/replaced.
+List more suitable alternatives for said features.
+
+
+

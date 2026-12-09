@@ -1,0 +1,144 @@
+[PHYSICS]
+- If the hitbox is still in contact with another block in Layer +2 for example, he can't fall because its still in contact with the surface (upper top +Y) of that block.
+- To actually fall off a block, the entire collision/pathfinding hitbox of the K1 model must not be in contact with the block, standing over the edge won't fall, but standing 100% out of the edge to the point of K1 model being on Layer +1 while the block is on Layer 0 makes it fall.
+
+Sprite Sheet Frames:
+
+- Idle can either use 1 frame or 2 frames, delay of 0.7s between frames.
+- Air Idle either use 1 frame or 2 frames, delay of 0.7s between frames.
+- Walk has 4 frames, delay of 0.15s between frames.
+- Run has 4 frames, delay of 0.1s between frames.
+- Jump has 3 frames, delay of 0.1s from frame 1 to frame 2, frame 2 switches to frame 3 when reaching max jump height, lasts until state is switched.
+- Falling has 1 frame, delay of 0.1s between frames.
+- Harmed has 2 frames, frames only cycle between frame 1 and frame 2 upon being hit, no delay, immediate change on hit.
+- Crouch Walking has 3 images, delay of 0.2s between frames.
+- Crouch Idle has 1 frame, 0.5s between frames.
+- Dodge has 2 frames, 0.1s delay between frames, played only when tapping dodge.
+- Fell has 1 frame, played only during "fall damage state."
+- K.O has 2 frames, 0.1s delay between frames, with last frame duration of 3s.
+- Dead has 1 frame, played after K.O's timescale reset.
+- Smash has 1 frame, played only during Smash state, duration of 1.5s.
+- Swimming has 4 frames, delay of 0.15s between frames.
+- Speed Swimming uses Swimming sprites, delay decreases to 0.1s between frames.
+- Slow Flying require 1 static sprite, used only when WASD while in air at Flying Mode.
+- Speed Flying requires 1 static sprite, used only via moving with SHIFT while in air at Flying Mode.
+- Flying Idle requires a SS with 2 images, delay of 0.5s between frames.
+- Levitating requires 1 static sprite, will block game from using ground Walk/Running SS if K1 has IsLevitate active, while on ground.
+- Transforming requires a SS with at least 3 sprites, delay of 0.1s between frames.
+- Grab requires a static sprite, lasts until enemy is released.
+- Throw requires a SS with 2 images, delay of 0.1s between frames.
+- Moveset 1 requires a SS with at least 2 images, frames only change when clicking hit button, immediate change with 0.1s delay between switch of frame upon click.
+- Moveset 2 is same as above, just extra slot.
+- Moveset 3 is same as above, just extra slot.
+- Air Moveset 1 is the same as above but only activates while in air.
+- Ability Move requires 1 static sprite, plays only when using Ability button, duration of 1s.
+- Special Move requires 1 static sprite, same as above, duration of 2s.
+- Finisher Move requires a SS with 3 images, delay of 0.1s between frames.
+- Aura Charging requires a SS with 2 images, delay of 0.1s between frames.
+- Provoke requires a SS with at least 1 image, duration vary, delay always of 0.1s if SS.
+- Sliding requires a static sprite, plays only while in sliding mode.
+- Parrying requires a static sprite, played only at parrying.
+- Blocking requires a static sprite, plays only while holding block button.
+- Aura Burst requires a static sprite, play only when Player taps the button or if K1 odds match.
+
+[ACTION STATE SWITCHING SYSTEM / COMBAT SYSTEM]
+
+Behavior of Action Switching/Sprite Handling;
+- Input Delay is immediate (few exceptions), all actions return to Idle or Idle Air as default state.
+- Switch between states should be agressive as with Aura Charge state, which should interrupt other actions and lock movement. With few exceptions, all action states can be interrupted by another (upon input command of hitbox trigger).
+- SFX should be played at every tap, except for those states which require looping the sound such as Aura Charge, Walk, Running, Flying (Slow and Speed), but if we switch to another state the sound of these should be cancelled.
+- Flying Mode is a active event under meet button tap requirements.
+
+- Idle; state only happens while not moving or not performing any action. All state will return to this one as default state.
+- Walk; state happens when using WASD buttons and if in contact with floor (blocks/fbx) only. No input delay, immediate moving, cannot be called while in Air or Underwater. W moves -1 layer while S moves + layer.
+- Run; same as above, except speed is increased by 2x and uses Running SS. Trying to crouch will trigger Sliding state and SS.
+- Jump; state happens only when tapping Jump, 6 blocks height, it is possible to move with WASD while in Jump state. W and A will cycle between layers as well. Enabling Flying Mode while in Jumping mode is not possible, its only possible to enable Flying Mode if tapping to jump twice in less than 0.2s time window range.
+- Falling; state happens when falling only, exacly after Jump peak height. Being hit cancels Falling state, applying Harmed, K.O or Dead depending on damage as replacement until hitting the ground.
+- Harmed; state happens when damage or knockback is recognized by hitbox, with delay of 0.2s before allowing to get damaged/knockbacked again. SS frames cycles on every hit (get hit = immediate frame cycle). Cannot perform any action while in this state, except Aura Burst and Parry, which is only possible if getting consecutively hit (10 combos = quickly prompts the player to tap Aura Charge button to switch to Aura Burst State).
+- K.O; state happens when dying or being thrown, setting game timescale to -0.3x slow motion for 3s duration. Cannot switch to other action while in this state, all game inputs and frame delays are timescaled down with the slow motion event for all entities. The camera will focus on who has been K.O-stated by approaching to them until the timescale is reset.
+- Dead; state happens right after K.O timescale ends. Can't do anything after dead, except if Aura Resurrection is true, allowing to return back to life with 50% health.
+- Dodge; state happens when tapping dodge button. If Dodge Roll is true, move the K1 model 2.0 blocks into direction being tapped (WASD) immediately, appyling 0.3s immortality.
+- Crouch Walking; state happens only while using WASD buttons and if holding CTRL button at same time. Holding shift cancels Crouch Walking/Crouch state for Running state.
+- Crouch Idle; state happens while not moving and holding CTRL, must be in contact with the ground.
+- Throw; state happens when a target is being grabbed and moveset button is then pressed, throwing the target at over 3 blocks distance from the K1, applying fall damage and K.O state to target. State lasts for just 0.2s, allowing to switch to another action right after.
+- Thrown; state happens if K1 was thrown by another K1, Thrown state uses Harmed SS/Sprite. Being thrown also apply Fell state to target when contact with ground is made. Cannot switch to other action while in this state or the next, which is Fell state.
+- Smash; state only happens if trying to crouch while in Jumping or Falling states, canceling fall damage and applying knockback in a 3 blocks distance (all directions) radius area when contact with ground is made. Reference: Call Of Duty Advanced Warfare exosuit's headdown smash. Cannot switch to other actions while in this state for 1.0s, agressive as Aura Charge state.
+- Fell; state happens only when taking fall damage, fall damage is given only if player hits the ground after falling over 12 blocks height. IsPassable blocks and Smash state cancels fall damage and skips Fell state. Smash into IsPassable block switches into Swimming mode. Cannot switch to other action while in this state for 0.3s, input delay is applied before other action can be made.
+- Swimming; state happens only if inside a IsPassable block type, replacing Walking/Running/Flying states and their SS. Exiting a IsPassable block returns to Jumping or Flying states. To go down use CTRL, to go up use SPACE (if IsPassable blocks are detected above/beneath K1). Can only crouch when underwater (IsPassable) if in contact with ground/non-passable block, otherwise crouch will just go down. While inside a IsPassable block the K1 gravity is set to 0.
+- Speed Swimming; same as above, except speed is increased by 1.5x. Sliding, Crouch and Smash states can't be triggered after this state as CTRL will just go down. Must be Speed Swimming to jump out of a IsPassable block (dolphin jumping to surface).
+- Air Idle; state happens when SPACE (Jump) + CTRL (Crouch) are combined, with frame time of 0.3s to calculate if key has been tapped together, immediatelly changing into Jumping state pushing the player 6 blocks above and switching into Flying Mode at peak height ("ground to sky burst event"). Can switch to other actions while in Air Idle, except to Swimming, Speed Swimming, Crouch Idle and Crouch Walk (because CTRL command changes from Crouch to Go Down while in Air) states.
+- Slow Flying; state happens as replacement for Walk state while in air, as Walk state is only for in contact with ground. Cannot slide while in air, CTRL goes down while SPACE goes up. Cannot switch to Swimming, Speed Swimming, Crouch Idle and Crouch Walk states.
+- Speed Flying; same as above, but as replacement for Running state and with 1.5x speed increase.
+- Levitating; state happens only if IsLevitate is true for the model, replaces Walk and Running states. It won't be considered a "while in air" or Flying Mode state, passive state, it just skips the Walking/Running SS/Static Frames for using Levivate's instead.
+- Transforming; state happens when aura gauge is at 100%, replacing the K1 model with the one selected for Target Form after state ends. When the model is switched, a VFX is spawned at the same time (mapped in editor). Transformation state cannot be interruped until the last frame is played, duration is calculated by frame delay, which means; if slot was mapped with a SS containing 120 images, it will try to play every frame until they end, otherwise it won't end. The camera will auto focus on who is transforming by approaching to the model and also shake with 3/5 force when tapping to initiate Transformation state for 2.0s.
+- Moveset 1; state happens during hitbox hit only, each tap cycles between the moveset SS frames. A 0.2s delay is applied before can hit again, this delay also applies to the cycling to the next frame, as both the frame and hit should happen at the exact same time. The last moveset frame/hit applies a knockback push force to the target, which is then pushed 2 blocks away in the direction opposite to the attacker. The 0.2s delay cannot be interrupted.
+- Moveset 2; same as above, just extra slot.
+- Moveset 3; same as above, just extra slot.
+- Air Moveset 1; same as above, but while in Jumping/Falling/Levitating/Flying/Swimming states, basically while in air/water.
+- Ability Move; state happens when tapping special button, duration of 0.3s, +25% damage, state cannot be interrupted.
+- Special Move; same as above, +50% damage, 1.0s duration, state cannot be interrupted.
+- Finisher Move; same as above, 75% damage, 2.0s duration, state cannot be interruped.
+- Aura Charging; state happens when holding down Aura Charge button, gauge fills in real time, upon hitting 100% charge the screen will shake with 2/5 force (feedback so player is aware someone is fully charged). Cannot switch to other action while holding down charging button, Aura Charge state will interrupt other states, unable to perform any other action until releasing the key.
+- Provoke; state happens when tapping to provoke, state can be interrupted.
+- Sliding; state happens when tapping CTRL (crouch) while in Running state, automatically shrinks the K1 model hitbox in Y axis for its duration time, applies speed of 2x with duration of 2.0s and inertia stop of 0.6s, returning to Crouch Idle or Idle state.
+- Blocking; state happens while holding down block button, decreasing all incoming damage and knockback by 95% of its total damage.
+- Parry; state happens when if the Block button is pressed within 5 frames of being hit, trigger a "Perfect Block", not causing damage, but consuming 30% of stamina, the attacker freezes 0.2s after being 'parryed.'
+- Aura Burst; state happens only when game prompts Player to tap Aura Charge after 10 consecutive hits are taken, applies 5 knockback force and stun K1s in a 3x3 radius area, consumes 70% of stamina upon tapped.
+
+[FEATURED FIXES]
+
+- Aura Gauge; Only Special [80%], Ability [20%], Finisher [100%] and Transformation [100%] consumes the gauge.
+- Stamina; Jumping, Running and Speed Swimming consumes 10% stamina every 0.3s. If the player can fly, flying consumes stamina even if idle while in air. Movesets consumes 5/10/15 stamina.
+- Moveset/Skills Final Total Damage is always "number_of_moveset_total_frames_count divided by 100 plus 10%. Ex: 20 frames / 100 = 5, + 20% of 5 = 6.
+- Aura charges only while charging button is being hold, releasing will simply stop charging the gauge.
+- If no block is beneath the player we fall into the limbo and die.
+- Combo Counter; shows how many hits player has successfully hit on enemy, upon 10 consecutive hits shows "Combo Breaker!" Upon succefull parry shows "Get Back!" Upon 20 successful hits shows "SSS - No Mercy!" Upon killing enemy or allied shows "Get Out!" Upong hitting ally (if friendly fire is true) shows "Oops!" Upon succefull hit of special, finisher, smash, ability shows "You're Dead!" Upon transformation state shows "Behold!" A 0.5s delay must be applied before each feedback to avoid spamming the screen with these. Counter will not count if hitting nothing, will reset after 1.5s of no hit feedback.
+- Critical Damage only happens with 12% probability, which adds 30% to the final damage calculation given to the K1, must actually hit a K1 model to trigger critical.
+- Knockback never pushes the player up or down, only at left or right directions, max knockback force possible is 5 blocks distance away from the player.
+
+[SFX AND VFX TRIGGERS]
+
+These VFX uses invisible Static Entity, unlike the Bullet Entity it won't move, just get used for visual effects.
+
+Set Of Aesthetical Effects:
+- Blood FX; Requires a static sprite and SFX, spawned at every critical hit over the target model.
+- Hit FX; Requires a static sprite and SFX, spawned over the target model at every hit.
+- Block FX; Requires a static sprite and SFX, spawned over the target model while Blocking state is active.
+- Parry FX; requires a static sprite and SFX, spawned over the target model if Parry state or Aura Burst is triggered.
+- Jump FX; Requires a static sprite and SFX, spawned at BOTTOM of model immediately upong Jumping or enabling Flying Mode.
+- Dash FX; Requires a static sprite and SFX, spawned behind (vary between +x/-x if model is mirrored) K1 model upon tapping to running/speed flying/sliding.
+- Dust FX; Requires a static sprite only, spawned with offset of -0.5 -X and -0.5 -Y from model's center upon triggering Fell state and Smash state hits the ground.
+
+[ENEMY AI]
+- Enemy should be able to search, detect, attack and chase player or enemies from other teams.
+- Around the enemy model there should be a invisible 3D hitbox square that is used to detect entities, walkable space and obstruction of its path.
+- Enemy should prioritize winning over causing damage by avoiding its stamina/gauge/health getting under 25%.
+- Enemy has 2 hitboxes, one used for the model collision and physics, the other for path finding (linearly along the all axis), obstacle avoidance, detecting nocive entities, etc.
+- This cannot be simplified, as would be a burdersome in case a enemy is behind a block or too high to be hit, AI needs to find a way around obstacles (or jump over) or jump to hit the target.
+- Enemies can also cycle between layers to seek the player by checking on which layer the player is; if on layer +1 there is 92% change it will go up to that layer, etc.
+
+[ALLIED AI]
+- Litterally just spawns a Enemy AI but with same team color as the Player in-battle, no extra AI needed.
+
+[PROBABILITY LOGIC REFERENCE]
+
+Set Of Behaviors (not editable, default AI logic): Aggro Mode (seek for player to kill), Wander Mode (not chasing, but seaching) and Flee Mode (avoiding being killed).
+
+- Odds of attacking enemy in its attack range; 88%
+- Odds of parrying enemy attacks; 60%
+- Odds of using Special when enemy is in its attack range and in the same layer; 65%
+- Odds of using Ability when enemy is in its attack range and in the same layer; 40%
+- Odds of using finisher when enemy is in its attack range and in the same layer; 35%.
+- Odds of running away from player when its health is too low; 40%
+- Odds of wandering around the map (including while in aggro mode/fighting player); 10%
+- Odds of returning to the fight after/while running away (keeps track of player all the time even if ran for a distance bigger than its aggro range); 80%.
+- Odds of recharing its own aura when its below 50%; 70%.
+- Odds of jumping; 20% if player has Fly as False. 55% if Player has Fly as True, allowing enemy to use Air Moveset on player.
+- Odds of trying to grab the player; 20%
+- Odds of enabling its own Flying Mode to seek player if also in Flying Mode; 80%
+- Odds of disabling Flying Mode if already in Flying Mode and player has disabled his; 90%
+- Odds of randomly using Aura Burst after being hit 10 times consecutively (10 combos); 50%
+
+[MOVEMENT MECHANICS]
+- Layer Shift Combat Logic; an enemy launches a VFX with 1x1 hitbox size in Layer 0, but player side-step to Layer +1 upon tapping A or to Layer -1 upon tapping W.
+- K1 models collision/damage hitbox is 1.2 grid blocks tall and 1.2 block wide, jumping on top of a enemy works like jumping over a block.

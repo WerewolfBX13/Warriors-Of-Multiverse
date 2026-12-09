@@ -1,0 +1,53 @@
+[MOVESET EDITOR IMPLEMENTATION]
+
+  - Each frame of the created moveset can hold a different parameter, allowing
+    to have a modular combo.
+  - A Hardcoded Budget of 20 Combo Points is spent at each change of parameter;
+    each 1x increase in horizontal/vertical range spend 2 points, each spawn of
+    VFX uses 4 points, while SFX and grab uses none. Applies to the entire combo
+    string not just one single frame, (if it has 3 frames you wouldn't be able
+    to put 11 range on all 3 cuz it requires 3x11=33).
+  - Each frame uses default hit value of 3 damage, last frame applies knockback
+    just like the default ATK combos.
+  - Each frame connects to the next, if 0.5s passes and you haven't tapped the
+    ATK key the combo will reset, otherwise the K1 will be pushed towards the
+    target to allow to continue the combo.
+  - If we map a moveset in the Character Editor/Enemy slots it replaces ATK1,
+    ATK2, ATK3 or ATK AIR. We also need a fancier interface for making our
+    Movesets, and a slot bar to cycle between our created moves. A option for
+    uploading a Icon image would fit nicely.
+  - We can put a overlay hitbox previewer on top of the Sprite Sheet being used
+    to map the frames in this Editor.
+  - It asks to pick a image from the DATABASE to use as a Sprite Sheet, upon
+    selecting it each added frame can then open the Sprite Sheet again and in
+    the Sprite Sheet Canva we can hover around a SQUARE of 24x24px size over the
+    sheet, Right-Click confirms the mapping of the selected Coordinate, while
+    Left-Click UNDO this selection.
+
+Set Of Parameters:
+
+  - Horizontal Range; how many blocks in direction K1 model is facing the hit
+    can reach for the target (default is 1.5, which means having 8 blocks range
+    lets you hit someone 8 blocks away from you).
+  - Vertical Range; same as above, but moves the player upwards if hit anything,
+    like a uppercut.
+  - Spawns VFX; select a vfx to spawn at button tap, any VFX will end the combo chain, unable to add a new frame.
+  - Extra SFX; for picking a SFX from Database Browser to play when the frame
+    plays, can pick a SFX for every frame, sounds may overlap but its on
+    purpose.
+  - IsGrab; if frame will grab target, putting them into Grabbed state upon hit,
+    the next tap will throw them fowards. This won't break combos, the next tap
+    will move towards the target if in 1.5 blocks melee range.
+  - Knockback Vector Direction; Upwards, sends targets 1 block upward and
+    follows along (uppercut). Downwards, sends target -1 block above and follows
+    along. Default, default direction game already uses to push targets being
+    hit. Behind, upon hit target is moves 1 block behind the attacker. 45 Angle,
+    sends target 1 block forward, 1 block up, for angular combos, follows along.
+    -45 Angle, same logic but downwards.
+  - Teleport; upon hit teleports the attacker behind the target, attacker will
+    then face the target's direction, allows for "Dragon Ball Teleport Combo"
+    sort of logic.
+  - Multi Kick; requires a SS for mapping, gives 10x hits one after another at
+    extremely fast speed, each causes 1 damage, consumes 25% stamina and locks
+    target into a vicious cycling between HARMED SS Frames, think of Chun-Li
+    multiple kicks.

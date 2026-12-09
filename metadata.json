@@ -1,0 +1,6 @@
+{
+  "name": "Warriors of Multiverse",
+  "description": "3D fighting game and VFX editor featuring customizable controls, offline executables, and multi-platform support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
